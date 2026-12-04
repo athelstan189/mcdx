@@ -15,7 +15,11 @@ bash install.sh
 
 安装后，打开新终端，在任意项目目录运行 `mcdx`。也可以在当前终端直接运行 `~/.local/bin/mcdx`。请保留安装时使用的目录。
 
-如果希望安装后在当前 Bash 立即使用 `mcdx`，在安装目录运行 `source ./install.sh`。在 WSL 中从源码安装时，请先在 WSL 内安装 Linux 版 Codex。mcdx 会跳过从 Windows 盘继承的 Codex 启动脚本。 [Codex CLI 安装说明](https://learn.chatgpt.com/docs/codex/cli#get-started-with-codex-cli)
+如果希望安装后在当前 Bash 立即使用 `mcdx`，在安装目录运行 `source ./install.sh`。
+
+在 Windows PowerShell 中，先从安装目录运行 `wsl -e bash`，然后在 WSL Bash 中运行 `source ./install.sh`。从源码安装需要在 WSL 内已有 Linux 版 Codex。mcdx 会跳过从 Windows 盘继承的 Codex 启动脚本。 [Codex CLI 安装说明](https://learn.chatgpt.com/docs/codex/cli#get-started-with-codex-cli)
+
+如果旧副本报出 `$'\r': command not found`，在 PowerShell 的项目目录运行 `wsl -e sed -i 's/\r$//' install.sh multicodex.py`，然后再进入 WSL 安装。
 
 首次打开按 Enter，输入本地别名并回车，就会弹出登录方式选择。用方向键选设备码或浏览器登录，再按 Enter。设备码登录需要在 ChatGPT 开启设备码授权。弹窗会显示授权链接、进度和结果。使用 Tab 选中「打开浏览器」「复制链接」或「取消」，再按 Enter 执行。复制链接需要终端支持剪贴板。
 
