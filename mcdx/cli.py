@@ -13,6 +13,7 @@ from time import time
 
 from .account_status import AccountStatus, StatusChecks, remaining_quota
 from .accounts import NAME, AccountStore
+from .lock_dialog import manage_locks
 from .login_dialog import DOWN, ENTER, TAB, UP, box, copy_link, open_browser, sign_in
 from .native_runtime import NativeRuntime, app_server, import_sessions, locked, process_env
 from .release_update import REPOSITORY, VERSION, check_for_update
@@ -22,7 +23,8 @@ ROOT = Path(sys.executable).resolve().parent if FROZEN else Path(__file__).resol
 ACCOUNT_ACTIONS = ("open", "resume", "login", "status", "logout")
 PROJECT_ACTIONS = ("open", "resume")
 DASHBOARD_ACTIONS = (("check-status", "Check status"), ("add", "Add account"),
-                     ("change-name", "Change name"), ("delete", "Delete account"), ("quit", "Quit mcdx"))
+                     ("change-name", "Change name"), ("session-locks", "Session locks"),
+                     ("delete", "Delete account"), ("quit", "Quit mcdx"))
 GOLDEN_TOP_FRACTION = 1 - 0.618
 WORDMARK = (
     ("█▄ ▄█         █    █    ▀", "▄█▀▀▄             █"),
@@ -381,6 +383,8 @@ def choose(screen, manager, selected, message, update_check):
                 action = "open" if manager.has_credentials(home) else "login"
         if action == "add":
             dialog, alias, error, dialog_index = "add", "", "", 0
+        elif action == "session-locks":
+            manage_locks(screen, manager, styles, draw_text, draw_panel)
         elif action in ("change-name", "delete"):
             if account:
                 dialog, alias, error, dialog_index = action, "", "", 0

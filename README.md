@@ -21,6 +21,8 @@ bash install.sh
 
 先在 Accounts 选中账号，再按 Tab 切到 Actions。**Change name** 修改本地别名，**Delete account** 在确认后移除该账号的本地凭据和设置，并保留共享会话。**Quit mcdx** 退出管理界面。
 
+在 **Actions → Session locks** 查看当前运行模式下已保存会话的写锁。列表优先显示你在 Codex 中设置的会话名，选中后下方显示完整会话 ID。按 Enter 查看释放确认，默认是 **Keep lock**。选择 **Stop and release** 会向确认的本机 Codex 进程发送退出信号。同一进程持有的全部会话锁都会计入确认提示，运行中的任务会被中断。持有者无法核实时，可在原终端退出 Codex，再按 `r` 刷新。此功能在 Linux 上可用。
+
 启动管理界面时，mcdx 会在后台检查 GitHub 正式版。发现新版时，卡片下方会提示版本，按 `u` 可以查看、打开或复制发布页链接，更新由你决定。用 `mcdx --version` 查看当前版本。
 
 本机模式也可以用大写 `L` 直接进入浏览器登录弹窗，或用 `mcdx login 账号别名 --browser` 启动命令行登录。通过 SSH 使用远程服务器时，先从浏览器所在电脑建立回调端口转发，例如 `ssh -L 1455:localhost:1455 user@server`，再在该 SSH 会话中启动浏览器登录。Docker 模式的弹窗提供设备码登录。
