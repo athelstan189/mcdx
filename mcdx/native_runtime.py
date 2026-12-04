@@ -1,6 +1,7 @@
 import fcntl
 import json
 import os
+import re
 import select
 import shutil
 import subprocess
@@ -8,6 +9,7 @@ import sys
 import tempfile
 import time
 from contextlib import contextmanager
+from pathlib import Path
 
 
 class RuntimeBusy(ValueError):
@@ -23,6 +25,41 @@ def process_env():
         else:
             env["LD_LIBRARY_PATH"] = original
     return env
+
+
+def codex_executable(root):
+    bundled = root / "codex-runtime/bin/codex"
+    if bundled.is_file() and os.access(bundled, os.X_OK):
+        return str(bundled)
+
+    wsl = sys.platform == "linux" and (
+        "microsoft" in os.uname().release.lower() or os.environ.get("WSL_DISTRO_NAME") or os.environ.get("WSL_INTEROP")
+    )
+    if wsl:
+        windows_mounts = []
+        try:
+            for line in Path("/proc/mounts").read_text().splitlines():
+                _, mount, fs, options, *_ = line.split()
+                if fs == "drvfs" or (fs == "9p" and "aname=drvfs" in options):
+                    windows_mounts.append(Path(re.sub(r"\\([0-7]{3})", lambda match: chr(int(match[1], 8)), mount)))
+        except OSError:
+            pass
+        for directory in (*os.get_exec_path(), str(Path.home() / ".local/bin")):
+            executable = shutil.which("codex", path=directory or os.curdir)
+            if not executable:
+                continue
+            path = Path(executable).absolute()
+            if any(re.match(r"^/mnt/[a-z](?:/|$)", str(candidate), re.IGNORECASE)
+                   or any(candidate.is_relative_to(mount) for mount in windows_mounts)
+                   for candidate in (path, path.resolve())):
+                continue
+            return str(path)
+        raise ValueError("WSL needs a Linux Codex CLI. Install it inside WSL or use the bundled mcdx package.")
+
+    executable = shutil.which("codex")
+    if not executable:
+        raise ValueError("Codex runtime missing. Install Codex or use the bundled mcdx package.")
+    return os.path.abspath(executable)
 
 
 @contextmanager
@@ -86,10 +123,7 @@ def import_sessions(source_home, shared, *, quiet=False):
 
 class NativeRuntime:
     def __init__(self, root, shared, home, workspace):
-        bundled = root / "codex-runtime/bin/codex"
-        self.binary = str(bundled) if bundled.is_file() else shutil.which("codex")
-        if not self.binary:
-            raise ValueError("Codex runtime missing. Use the MultiCodex release package or install Codex for development.")
+        self.binary = codex_executable(root)
         self.home = home
         self.codex_home = home
         self.shared = shared

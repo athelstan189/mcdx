@@ -1,4 +1,15 @@
 #!/usr/bin/env bash
+
+if [[ -n "${BASH_SOURCE[0]:-}" && "${BASH_SOURCE[0]}" != "$0" ]]; then
+    # Run installation in a child shell so its options and cleanup stay there.
+    bash "${BASH_SOURCE[0]}" "$@" || return $?
+    case ":$PATH:" in
+        *":$HOME/.local/bin:"*) ;;
+        *) export PATH="$HOME/.local/bin:$PATH" ;;
+    esac
+    return 0
+fi
+
 set -euo pipefail
 
 fail() {
@@ -27,9 +38,6 @@ EOF
 }
 
 configure_path() {
-    case ":$PATH:" in
-        *":$HOME/.local/bin:"*) return ;;
-    esac
     local shell="${SHELL:-/bin/bash}"
     case "${shell##*/}" in
         bash)
@@ -75,8 +83,18 @@ main() {
         elif [[ -f "$script_dir/multicodex.py" && -d "$script_dir/mcdx" ]]; then
             command -v python3 >/dev/null && python3 -c $'import curses, sys\nsys.exit(sys.version_info < (3, 9))' \
                 || fail 'Source installation requires Python 3.9 or newer with curses.'
-            [[ -x "$script_dir/codex-runtime/bin/codex" ]] || command -v codex >/dev/null \
-                || fail 'Install Codex first or download the bundled Linux x86_64 release.'
+            (cd -- "$script_dir" && python3 - <<'PY'
+import sys
+from pathlib import Path
+
+from mcdx.native_runtime import codex_executable
+
+try:
+    codex_executable(Path.cwd())
+except ValueError as error:
+    sys.exit(f"mcdx install: {error}")
+PY
+            ) || return 1
             python3 "$script_dir/multicodex.py" install
             finish_install
             return

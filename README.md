@@ -15,6 +15,8 @@ bash install.sh
 
 安装后，打开新终端，在任意项目目录运行 `mcdx`。也可以在当前终端直接运行 `~/.local/bin/mcdx`。请保留安装时使用的目录。
 
+如果希望安装后在当前 Bash 立即使用 `mcdx`，在安装目录运行 `source ./install.sh`。在 WSL 中从源码安装时，请先在 WSL 内安装 Linux 版 Codex。mcdx 会跳过从 Windows 盘继承的 Codex 启动脚本。 [Codex CLI 安装说明](https://learn.chatgpt.com/docs/codex/cli#get-started-with-codex-cli)
+
 首次打开按 Enter，输入本地别名并回车，就会弹出登录方式选择。用方向键选设备码或浏览器登录，再按 Enter。设备码登录需要在 ChatGPT 开启设备码授权。弹窗会显示授权链接、进度和结果。使用 Tab 选中「打开浏览器」「复制链接」或「取消」，再按 Enter 执行。复制链接需要终端支持剪贴板。
 
 管理卡片包含 Accounts 和 Actions 两个面板，快捷键与状态提示在卡片下方。Accounts 显示 Codex 的 5 小时和 7 天用量窗口的剩余百分比。`5h reset` 一列显示距离 5 小时额度重置的时间，并随时间倒计时。用 ↑ / ↓ 选择账号，Enter 直接打开 Codex，尚未登录的账号会先打开登录窗口。按 Tab 切到 Actions，选中 Check status 后按一次 Enter，Accounts 中的额度和重置时间会在后台刷新。缺失的数据以 `—` 显示。窄终端一次显示一个面板。
